@@ -1,0 +1,11 @@
+/target
+
+# Benchmark artifacts
+benchmarks.txt
+criterion_analysis/
+
+# Binary artifacts (do not commit)
+artifacts/*.data
+artifacts/perf.data.old
+
+# All other files in artifacts/ are tracked (text logs, SVG)

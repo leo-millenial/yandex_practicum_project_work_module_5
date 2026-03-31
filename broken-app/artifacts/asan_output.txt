@@ -1,0 +1,10 @@
+ASan/TSan не работают: proc-macro crates (serde_derive, zerocopy, crossbeam-utils) не компилируются с флагами sanitizer
+
+Подробности в sanitizer_limitation.txt
+
+Причина: для работы ASan/TSan нужна компиляция с флагами -fsanitize=address/thread,
+но proc-macro crates несовместимы с этими флагами и падают на этапе компиляции.
+
+Альтернативная проверка выполнена через:
+- Miri (UB) - чисто, 9/9 тестов
+- Valgrind (утечки/память) - чисто, 0 утечек

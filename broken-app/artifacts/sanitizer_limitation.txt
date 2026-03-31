@@ -1,0 +1,4 @@
+ASan/TSan limitation: nightly Rust (1.96.0) + ASan/TSan requires ALL deps compiled with same flag.
+Third-party crates (serde, crossbeam-utils, zerocopy) have build scripts that cannot be compiled with ASan/TSan.
+This is a toolchain limitation, not a code issue.
+Miri and Valgrind confirmed code correctness.

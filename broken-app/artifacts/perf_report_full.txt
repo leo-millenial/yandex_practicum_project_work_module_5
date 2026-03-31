@@ -1,0 +1,80 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 68  of event 'task-clock:ppp'
+# Event count (approx.): 17000000
+#
+# Children      Self  Command  Shared Object                                        Symbol                                                 
+# ........  ........  .......  ...................................................  .......................................................
+#
+    57.35%     0.00%  bash     bash                                                 [.] main
+            |
+            ---main
+               0xaaaad1b755c8
+               parse_and_execute
+               execute_command_internal
+               |          
+                --55.88%--execute_command
+                          execute_command_internal
+                          |          
+                          |--41.18%--0xaaaad1b8ca30
+                          |          make_child
+                          |          |          
+                          |          |--32.35%--__libc_fork
+                          |          |          |          
+                          |          |          |--29.41%--_Fork
+                          |          |          |          _Fork
+                          |          |          |          el0t_64_sync
+                          |          |          |          el0t_64_sync_handler
+                          |          |          |          el0_svc
+                          |          |          |          do_el0_svc
+                          |          |          |          invoke_syscall.constprop.0
+                          |          |          |          __arm64_sys_clone
+                          |          |          |          __do_sys_clone
+                          |          |          |          |          
+                          |          |          |          |--27.94%--kernel_clone
+                          |          |          |          |          |          
+                          |          |          |          |          |--17.65%--copy_process
+                          |          |          |          |          |          |          
+                          |          |          |          |          |          |--14.71%--copy_mm
+                          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |--8.82%--copy_page_range
+                          |          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |          |--7.35%--__pte_alloc
+                          |          |          |          |          |          |          |          |          __alloc_pages_noprof
+                          |          |          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |          |          |--2.94%--__pi_clear_page
+                          |          |          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |          |          |--2.94%--__memcg_kmem_charge_page
+                          |          |          |          |          |          |          |          |          |          obj_cgroup_charge_pages
+                          |          |          |          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |          |          |           --1.47%--percpu_ref_put_many.constprop.0
+                          |          |          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |          |           --1.47%--get_page_from_freelist
+                          |          |          |          |          |          |          |          |                     __rmqueue_pcplist
+                          |          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |           --1.47%--__pud_alloc
+                          |          |          |          |          |          |          |                     __alloc_pages_noprof
+                          |          |          |          |          |          |          |                     __memcg_kmem_charge_page
+                          |          |          |          |          |          |          |                     obj_cgroup_charge_pages
+                          |          |          |          |          |          |          |                     percpu_ref_put_many.constprop.0
+                          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |--1.47%--mas_store
+                          |          |          |          |          |          |          |          mas_destroy
+                          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |--1.47%--mas_dup_build
+                          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |          |--1.47%--kmem_cache_alloc_noprof
+                          |          |          |          |          |          |          |          
+                          |          |          |          |          |          |           --1.47%--vm_area_dup
+                          |          |          |          |          |          |                     kmem_cache_alloc_noprof
+                          |          |          |          |          |          |                     __memcg_slab_post_alloc_hook
+                          |          |          |          |          |          |                     mod_objcg_state.constprop.0
+                          |          |          |          |          |          |          
+                          |          |          |          |          |          |--1.47%--__alloc_pages_noprof
+                          |          |          |          |          |          |          __pi_clear_page
+                          |          |          |          |          |          |          
+                          |          |          |          |          |           --1.47%--alloc_pid
+                          |          |          |          |          |          

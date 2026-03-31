@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+._*
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# Downloaded archives
+*.zip
+
+# Benchmark / profiling artifacts (per-app artifacts/ are gitignored in subdirectories)
+perf_data/
+*.flamegraph
+flamegraph*.svg
+
+# Build artifacts per app
+broken-app/target/
+reference-app/target/
+
+# Docker Linux analysis logs (optional)
+*.log
+
+# Track important analysis artifacts (exception to valgrind*.txt and flamegraph*.svg above)
+!broken-app/artifacts/valgrind_output.txt
+!broken-app/artifacts/flamegraph.svg

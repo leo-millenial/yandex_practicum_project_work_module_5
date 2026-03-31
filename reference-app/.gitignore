@@ -1,0 +1,16 @@
+/target
+
+# Benchmark artifacts
+/artifacts/
+benchmarks.txt
+criterion_analysis/
+
+# Sanitizer / valgrind logs
+valgrind.out
+miri.out
+*.asan.txt
+*.tsan.txt
+
+# Flamegraph outputs
+flamegraph*.svg
+perf*.data

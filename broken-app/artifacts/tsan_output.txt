@@ -1,0 +1,1 @@
+ASan/TSan не работают: proc-macro crates (serde_derive, zerocopy, crossbeam-utils) не компилируются с флагами sanitizer

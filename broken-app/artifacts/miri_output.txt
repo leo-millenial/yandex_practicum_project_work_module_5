@@ -1,0 +1,133 @@
+I will run `"rustup" "component" "add" "rust-src"` to install the `rust-src` component for the selected toolchain. Proceed? [Y/n] info: downloading component rust-src
+Preparing a sysroot for Miri (target: aarch64-unknown-linux-gnu)... done
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded anstyle v1.0.13
+  Downloaded clap v4.5.53
+  Downloaded anes v0.1.6
+  Downloaded cast v0.3.0
+  Downloaded proc-macro2 v1.0.103
+  Downloaded autocfg v1.5.0
+  Downloaded oorandom v11.1.5
+  Downloaded either v1.15.0
+  Downloaded crossbeam-utils v0.8.21
+  Downloaded crossbeam-epoch v0.9.18
+  Downloaded serde_derive v1.0.228
+  Downloaded unicode-ident v1.0.22
+  Downloaded ciborium-ll v0.2.2
+  Downloaded ciborium v0.2.2
+  Downloaded is-terminal v0.4.17
+  Downloaded criterion-plot v0.5.0
+  Downloaded ryu v1.0.20
+  Downloaded plotters-svg v0.3.7
+  Downloaded plotters-backend v0.3.7
+  Downloaded ciborium-io v0.2.2
+  Downloaded itoa v1.0.15
+  Downloaded clap_lex v0.7.6
+  Downloaded quote v1.0.42
+  Downloaded same-file v1.0.6
+  Downloaded tinytemplate v1.2.1
+  Downloaded walkdir v2.5.0
+  Downloaded half v2.7.1
+  Downloaded crossbeam-deque v0.8.6
+  Downloaded once_cell v1.21.3
+  Downloaded num-traits v0.2.19
+  Downloaded serde_core v1.0.228
+  Downloaded aho-corasick v1.1.4
+  Downloaded itertools v0.10.5
+  Downloaded zerocopy v0.8.31
+  Downloaded regex-syntax v0.8.8
+  Downloaded plotters v0.3.7
+  Downloaded serde v1.0.228
+  Downloaded rayon-core v1.13.0
+  Downloaded clap_builder v4.5.53
+  Downloaded regex v1.12.2
+  Downloaded rayon v1.11.0
+  Downloaded criterion v0.5.1
+  Downloaded syn v2.0.111
+  Downloaded zerocopy-derive v0.8.31
+  Downloaded regex-automata v0.4.13
+  Downloaded serde_json v1.0.145
+   Compiling proc-macro2 v1.0.103
+   Compiling unicode-ident v1.0.22
+   Compiling quote v1.0.42
+   Compiling serde_core v1.0.228
+   Compiling crossbeam-utils v0.8.21
+   Compiling zerocopy v0.8.31
+   Compiling serde v1.0.228
+   Compiling autocfg v1.5.0
+   Compiling cfg-if v1.0.4
+   Compiling either v1.15.0
+   Compiling serde_json v1.0.145
+   Compiling libc v0.2.178
+   Compiling rayon-core v1.13.0
+   Compiling ciborium-io v0.2.2
+   Compiling clap_lex v0.7.6
+   Compiling itoa v1.0.15
+   Compiling plotters-backend v0.3.7
+   Compiling regex-syntax v0.8.8
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.7.6
+   Compiling ryu v1.0.20
+   Compiling anstyle v1.0.13
+   Compiling plotters-svg v0.3.7
+   Compiling itertools v0.10.5
+   Compiling same-file v1.0.6
+   Compiling clap_builder v4.5.53
+   Compiling cast v0.3.0
+   Compiling walkdir v2.5.0
+   Compiling oorandom v11.1.5
+   Compiling anes v0.1.6
+   Compiling once_cell v1.21.3
+   Compiling broken-app v0.1.0 (/workspace/broken-app)
+   Compiling regex-automata v0.4.13
+   Compiling crossbeam-epoch v0.9.18
+   Compiling syn v2.0.111
+   Compiling crossbeam-deque v0.8.6
+   Compiling is-terminal v0.4.17
+   Compiling criterion-plot v0.5.0
+   Compiling rayon v1.11.0
+   Compiling plotters v0.3.7
+   Compiling clap v4.5.53
+   Compiling regex v1.12.2
+   Compiling zerocopy-derive v0.8.31
+   Compiling serde_derive v1.0.228
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling ciborium v0.2.2
+   Compiling tinytemplate v1.2.1
+   Compiling criterion v0.5.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.34s
+     Running unittests src/lib.rs (target/miri/aarch64-unknown-linux-gnu/debug/deps/broken_app-f7dc4c22f62eb01c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/bin/demo.rs (target/miri/aarch64-unknown-linux-gnu/debug/deps/demo-b9b94c19cdea6248)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/integration.rs (target/miri/aarch64-unknown-linux-gnu/debug/deps/integration-4f43025d5bee25ae)
+
+running 9 tests
+test average_positive_empty ... ok
+test averages_only_positive ... ok
+test counts_non_zero_bytes ... ok
+test dedup_preserves_uniques ... ok
+test fib_small_numbers ... ok
+test normalize_handles_whitespace ... ok
+test normalize_simple ... ok
+test race_increment_is_correct ... ok
+test sums_even_numbers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+   Doc-tests broken_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
