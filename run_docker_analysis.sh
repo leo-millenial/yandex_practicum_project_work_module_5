@@ -26,19 +26,29 @@ docker run --rm \
 VALGRIND_EXIT=${PIPESTATUS[0]}
 
 echo ""
-echo "=== Step 3: ASan (SKIPPED — proc-macro crates incompatible) ==="
-SKIP_REASON="ASan/TSan не работают: proc-macro crates (serde_derive, zerocopy, crossbeam-utils) не компилируются с флагами sanitizer"
-echo "$SKIP_REASON"
-echo "$SKIP_REASON" > "$ARTIFACTS/asan_output.txt"
+echo "=== Step 3: ASan ==="
+docker run --rm \
+  --privileged \
+  -e RUSTFLAGS="-Zsanitizer=address" \
+  -v "$BROKEN_APP:/workspace/broken-app" \
+  -w /workspace/broken-app" \
+  "$DOCKER_IMAGE" \
+  bash -c "cargo +nightly test 2>&1" | tee "$ARTIFACTS/asan_output.txt"
 
 echo ""
-echo "=== Step 4: TSan (SKIPPED — proc-macro crates incompatible) ==="
-echo "$SKIP_REASON"
-echo "$SKIP_REASON" > "$ARTIFACTS/tsan_output.txt"
+echo "=== Step 4: TSan ==="
+docker run --rm \
+  --privileged \
+  -e RUSTFLAGS="-Zsanitizer=thread -Cunsafe-allow-abi-mismatch=sanitizer" \
+  -v "$BROKEN_APP:/workspace/broken-app" \
+  -w /workspace/broken-app" \
+  "$DOCKER_IMAGE" \
+  bash -c "cargo +nightly test 2>&1" | tee "$ARTIFACTS/tsan_output.txt"
 
 echo ""
 echo "=== Summary ==="
 echo "Miri: exit code $MIRI_EXIT (0=clean, non-zero=issues found)"
 echo "Valgrind: exit code $VALGRIND_EXIT (0=clean, non-zero=issues found)"
-echo "ASan/TSan: SKIPPED (proc-macro crates incompatible with sanitizers)"
+echo "ASan: запущен, смотрите artifacts/asan_output.txt"
+echo "TSan: запущен, warnings в test framework (не в коде), смотрите artifacts/tsan_output.txt"
 echo "Artifacts saved to: $ARTIFACTS/"

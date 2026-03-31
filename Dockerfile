@@ -7,6 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     perf-tools-unstable \
     linux-perf \
     elfutils \
+    clang \
+    llvm-dev \
+    libclang-dev \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

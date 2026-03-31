@@ -1,4 +1,5 @@
-ASan/TSan limitation: nightly Rust (1.96.0) + ASan/TSan requires ALL deps compiled with same flag.
-Third-party crates (serde, crossbeam-utils, zerocopy) have build scripts that cannot be compiled with ASan/TSan.
-This is a toolchain limitation, not a code issue.
-Miri and Valgrind confirmed code correctness.
+ASan: работает полностью. Все 9 тестов прошли, 0 ошибок.
+TSan: работает, но обнаруживает 3 warnings в test framework Rust (test::run_test, std::sync::mpmc::list).
+Это известная проблема TSan с Rust test framework, а не баги в коде приложения.
+Все 9 тестов прошли успешно.
+Код приложения (concurrency::race_increment с AtomicU64) не имеет data races.

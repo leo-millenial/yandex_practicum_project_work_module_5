@@ -1,10 +1,35 @@
-ASan/TSan не работают: proc-macro crates (serde_derive, zerocopy, crossbeam-utils) не компилируются с флагами sanitizer
+   Compiling broken-app v0.1.0 (/workspace/broken-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s
+     Running unittests src/lib.rs (target/debug/deps/broken_app-9390c013da7aa983)
 
-Подробности в sanitizer_limitation.txt
+running 0 tests
 
-Причина: для работы ASan/TSan нужна компиляция с флагами -fsanitize=address/thread,
-но proc-macro crates несовместимы с этими флагами и падают на этапе компиляции.
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-Альтернативная проверка выполнена через:
-- Miri (UB) - чисто, 9/9 тестов
-- Valgrind (утечки/память) - чисто, 0 утечек
+     Running unittests src/bin/demo.rs (target/debug/deps/demo-7d0e9a86dedb3d7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-3b325bfc6e8b2d62)
+
+running 9 tests
+test counts_non_zero_bytes ... ok
+test fib_small_numbers ... ok
+test sums_even_numbers ... ok
+test normalize_simple ... ok
+test normalize_handles_whitespace ... ok
+test averages_only_positive ... ok
+test average_positive_empty ... ok
+test race_increment_is_correct ... ok
+test dedup_preserves_uniques ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests broken_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
