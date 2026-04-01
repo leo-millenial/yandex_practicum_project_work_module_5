@@ -1,5 +1,15 @@
-  2 (2.00%) high mild
-  6 (6.00%) high severe
+================================================================================
+BENCHMARK RESULTS - BEFORE OPTIMIZATION
+================================================================================
+
+Snapshot commit: 0f2af1bca01b6a196673e6f2bc815125dfaabe72
+Command: cargo bench
+
+Criterion median values (baseline):
+- slow_fib_broken: 5.2758 ms
+- slow_dedup_broken: 7.7453 ms
+
+Raw benchmark excerpt:
 
 Benchmarking slow_fib_broken
 Benchmarking slow_fib_broken: Warming up for 3.0000 s
@@ -12,9 +22,3 @@ Benchmarking slow_dedup_broken: Warming up for 3.0000 s
 Benchmarking slow_dedup_broken: Collecting 100 samples in estimated 5.4555 s (700 iterations)
 Benchmarking slow_dedup_broken: Analyzing
 slow_dedup_broken       time:   [7.7333 ms 7.7453 ms 7.7582 ms]
-Found 14 outliers among 100 measurements (14.00%)
-  1 (1.00%) low severe
-  1 (1.00%) low mild
-  6 (6.00%) high mild
-  6 (6.00%) high severe
-

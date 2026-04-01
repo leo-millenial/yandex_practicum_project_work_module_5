@@ -1,0 +1,35 @@
+================================================================================
+BENCHMARK RESULTS - AFTER OPTIMIZATION
+================================================================================
+
+Snapshot: working tree after bugfix + optimization pass
+Command: cargo bench
+
+Criterion median values (optimized):
+- sum_even: 7.1360 us
+- fib_fast: 14.120 ns
+- dedup_fast: 76.552 us
+
+Comparison against benchmark_before.txt:
+- fib: 5.2758 ms -> 14.120 ns (~373640x faster)
+- dedup: 7.7453 ms -> 76.552 us (~101.2x faster)
+
+Raw benchmark excerpt:
+
+Benchmarking sum_even
+Benchmarking sum_even: Warming up for 3.0000 s
+Benchmarking sum_even: Collecting 100 samples in estimated 5.0037 s (732k iterations)
+Benchmarking sum_even: Analyzing
+sum_even                time:   [6.9179 us 7.1360 us 7.4347 us]
+
+Benchmarking fib_fast
+Benchmarking fib_fast: Warming up for 3.0000 s
+Benchmarking fib_fast: Collecting 100 samples in estimated 5.0000 s (342M iterations)
+Benchmarking fib_fast: Analyzing
+fib_fast                time:   [13.979 ns 14.120 ns 14.271 ns]
+
+Benchmarking dedup_fast
+Benchmarking dedup_fast: Warming up for 3.0000 s
+Benchmarking dedup_fast: Collecting 100 samples in estimated 5.1480 s (66k iterations)
+Benchmarking dedup_fast: Analyzing
+dedup_fast              time:   [75.555 us 76.552 us 77.753 us]
