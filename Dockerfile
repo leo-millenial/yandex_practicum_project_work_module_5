@@ -10,6 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     clang \
     llvm-dev \
     libclang-dev \
+    gdb \
+    lldb \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

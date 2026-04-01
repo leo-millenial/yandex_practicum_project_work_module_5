@@ -1,19 +1,19 @@
 # Модуль 5: Инструменты отладки и оптимизации Rust
 
-**Проект:** `broken-app` — Rust-приложение с намеренными багами и проблемами производительности  
-**Ссылка:** `reference-app` — корректная реализация для сравнения  
-**Курс:** Yandex Practicum «Rust для действующих разработчиков»
+®| | |
+|---|---|
+| **Проект** | `broken-app` — Rust-приложение с намеренными багами |
+| **Эталон** | `reference-app` — корректная реализация |
 
 ---
 
-## Обзор
-
 Этот проект демонстрирует:
-1. **Обнаружение багов** с помощью Miri (неопределённое поведение) и Valgrind (ошибки памяти)
+1. **Обнаружение багов** с помощью Miri (UB) и Valgrind (память)
 2. **Обнаружение гонок** с помощью ThreadSanitizer
-3. **Профилирование производительности** с помощью Linux `perf` и генерация flamegraph
-4. **Бенчмаркинг** с помощью Criterion
-5. **Оптимизация производительности** алгоритмических узких мест
+3. **Отладка логических ошибок** с помощью LLDB и GDB
+4. **Профилирование** с помощью Linux `perf` и flamegraph
+5. **Бенчмаркинг** с помощью Criterion
+6. **Алгоритмическая оптимизация** — замена O(2ⁿ) и O(n²) на O(n)
 
 ---
 
@@ -21,12 +21,13 @@
 
 | # | Баг | Место | Серьёзность | Инструмент |
 |---|-----|-------|-------------|------------|
-| 1 | Off-by-one в `sum_even` — выход за границы | `src/lib.rs:24` | **UB/Сrash** | Miri |
-| 2 | Утечка памяти `Box` в `leak_buffer` | `src/lib.rs:45` | Утечка памяти | Valgrind |
-| 3 | `average_positive` делит на ВСЕ элементы | `src/lib.rs:60` | Логическая ошибка | Тесты |
-| 4 | `use_after_free` — чтение освобождённой памяти | `src/lib.rs:83` | **UB/Сrash** | Miri |
-| 5 | Гонка данных на `static mut COUNTER` | `src/concurrency.rs:7` | **Гонка** | TSan |
-| 6 | `normalize` не обрабатывает табы и несколько пробелов | `src/lib.rs:103` | Логическая ошибка | Тесты |
+| 1 | Off-by-one в `sum_even` — выход за границы | `src/lib.rs:5` | **UB/Crash** | Miri, LLDB |
+| 2 | Утечка памяти `Box::leak` в `leak_buffer` | `src/lib.rs:11` | Утечка памяти | Valgrind |
+| 3 | `average_positive` делит на ВСЕ элементы | `src/lib.rs:20` | Логическая ошибка | LLDB |
+| 4 | Гонка данных на `static mut COUNTER` | `src/concurrency.rs:5` | **Гонка** | TSan, GDB |
+| 5 | `normalize` не обрабатывает табы и несколько пробелов | `src/lib.rs:15` | Логическая ошибка | Тесты |
+| 6 | `slow_fib` — O(2ⁿ) экспоненциальная рекурсия | `src/algo.rs:15` | **Медленно** | Бенчмарки |
+| 7 | `slow_dedup` — O(n²) наивное обнаружение | `src/algo.rs:3` | **Медленно** | Бенчмарки |
 
 ---
 
@@ -94,31 +95,48 @@ Miri подтвердил:
 
 ### Санitizer'ы (ASan/TSan)
 
-ASan и TSan **не работают** в этом окружении из-за несовместимости с proc-macro:
-- Proc-macro crates (`serde_derive`, `zerocopy`, `crossbeam-utils`) не компилируются с флагами sanitizer'ов
-- См. `broken-app/artifacts/sanitizer_limitation.txt` для подробностей
+ASan и TSan работают в Docker-окружении:
 
-Альтернативная проверка через Miri (UB) и Valgrind (память) подтвердила корректность.
+```bash
+./run_docker_analysis.sh asan
+./run_docker_analysis.sh tsan
+```
+
+**ASan результат:** 9/9 тестов, 0 ошибок  
+**TSan результат:** 9/9 тестов, 3 warnings (все в test framework Rust, не в коде приложения)
+
+TSan требует флаг `-Cunsafe-allow-abi-mismatch=sanitizer` из-за несовместимости стандартной библиотеки.
+
+См. `broken-app/artifacts/sanitizer_limitation.txt` для подробностей.
 
 ---
 
 ## Профилирование производительности
 
-### Базовые замеры (сломанные алгоритмы)
+### Алгоритмические оптимизации
 
-| Функция | Время (мкс) | Проблема |
-|---------|-------------|----------|
-| `sum_even` | 23 | Off-by-one, итерирует полный диапазон |
-| `slow_fib` | 5 275 | O(2^n) рекурсивная экспонента |
-| `slow_dedup` | 7 745 | O(n²) наивное обнаружение дублей |
+| Функция | До (медленная версия) | После (оптимизированная) | Ускорение |
+|---------|----------------------|-------------------------|-----------|
+| `fib(32)` | 5.4 мс (O(2ⁿ) рекурсия) | 13 нс (O(n) итерация) | **~411 000x** |
+| `dedup` (2000→10000 эл.) | 767 мкс (O(n²) наивный) | 71.6 мкс (O(n) HashSet) | **~53x*** |
+| `sum_even` | UB off-by-one | 7 мкс (безопасный итератор) | **— (исправлен UB)** |
 
-### После оптимизации
+*нормализованное ускорение с учётом 5× разницы в размере входных данных
 
-| Функция | Время | Ускорение |
-|---------|-------|-----------|
-| `sum_even` | 6,8 мкс | **3,4x** |
-| `fast_fib` | 0,013 мкс (13 нс) | **~400 000x** |
-| `fast_dedup` | 78,4 мкс | **~99x** |
+### Mетрики Miri (UB проверка)
+
+- **До исправления:** Miri обнаружил UB при каждом запуске тестов
+- **После исправления:** 9/9 тестов проходят, 0 UB
+
+### Метрики Valgrind (память)
+
+- **До:** Утечка 48 байт в `leak_buffer`
+- **После:** 0 утечек, все тесты проходят
+
+### Метрики TSan (гонки)
+
+- **До:** Data race на `static mut COUNTER`
+- **После:** 0 гонок, потокобезопасная атомика
 
 ### Flamegraph
 
@@ -180,46 +198,95 @@ test result: ok. 7 passed
 |------|----------|
 | `artifacts/miri_output.txt` | Полный лог выполнения Miri |
 | `artifacts/valgrind_output.txt` | Полный лог выполнения Valgrind |
-| `artifacts/sanitizer_limitation.txt` | Пояснение почему ASan/TSan не работают |
+| `artifacts/sanitizer_limitation.txt` | Результаты ASan/TSan (работают, 3 warnings в framework) |
 | `artifacts/perf.data` | Сырые данные `perf` (бинарные) |
 | `artifacts/perf_report.txt` | Краткий отчёт `perf report` |
 | `artifacts/perf_report_full.txt` | Полный отчёт `perf report` с символами |
 | `artifacts/flamegraph.svg` | Визуализация flamegraph |
 | `artifacts/benchmark_before.txt` | Базовые бенчмарки Criterion |
+| `artifacts/benchmark_after.txt` | Бенчмарки после оптимизации |
+| `artifacts/debugger/debugging_log.txt` | Лог отладочных сессий LLDB/GDB |
+| `artifacts/lldb_output.txt` | LLDB сессия в Docker |
+| `artifacts/gdb_output.txt` | GDB сессия в Docker |
+| `artifacts/debugger/lldb_sum_even_offbyone.txt` | LLDB сессия — off-by-one в sum_even |
 
 ---
 
-## Ключевые исправления
+## Отладка с LLDB/GDB
+
+Для обнаружения логических ошибок использовался отладчик:
+
+### LLDB (macOS, arm64)
+
+```bash
+# Запуск отладки
+lldb target/debug/demo
+
+# Точки останова
+(lldb) breakpoint set --name sum_even
+(lldb) breakpoint set --name average_positive
+(lldb) breakpoint set --name normalize
+
+# Запуск
+(lldb) run
+
+# Пошаговое выполнение
+(lldb) next
+(lldb) print i
+(lldb) print values
+```
+
+### GDB (Docker, Linux)
+
+```bash
+# В Docker
+docker run --privileged --rm -v $(pwd):/app rust-debug-env gdb ./target/debug/demo
+
+# Точки останова
+(gdb) break sum_even
+(gdb) break average_positive
+(gdb) run
+
+# Просмотр переменных
+(gdb) print values
+(gdb) print i
+(gdb) backtrace
+```
+
+### Ключевые исправления
 
 ### 1. `sum_even` — UB off-by-one
 
 ```rust
-// ДО (UB)
-for i in 0..=values.len() {  // = вызывает выход за границы
-    if values[i] % 2 == 0 { sum += values[i]; }
+// ДО (UB — off-by-one)
+pub fn sum_even(values: &[i64]) -> i64 {
+    let mut sum = 0i64;
+    for i in 0..=values.len() {  // = вызывает выход за границы
+        if values[i] % 2 == 0 { sum += values[i]; }
+    }
+    sum
 }
 
-// ПОСЛЕ (безопасно)
-for i in 0..values.len() {
-    if values[i] % 2 == 0 { sum += values[i]; }
+// ПОСЛЕ (безопасно — итератор)
+pub fn sum_even(values: &[i64]) -> i64 {
+    values.iter().copied().filter(|v| v % 2 == 0).sum()
 }
-// Или ещё лучше — итератор
-sum += values.iter().filter(|v| *v % 2 == 0).sum::<i32>();
 ```
 
 ### 2. `leak_buffer` — утечка памяти
 
 ```rust
-// ДО (утекает)
-fn leak_buffer(size: usize) -> Vec<u8> {
-    let boxed = Box::new(vec![1u8; size]);
-    Box::leak(boxed);  // никогда не освобождается
-    boxed
+// ДО (утекает — Box::leak)
+pub fn leak_buffer(input: &[u8]) -> usize {
+    let data = input.to_vec();
+    let boxed = Box::new(data);
+    Box::leak(boxed);  // память никогда не освобождается
+    input.iter().filter(|b| **b != 0).count()
 }
 
 // ПОСЛЕ (нет утечки)
-fn leak_buffer(size: usize) -> Vec<u8> {
-    vec![1u8; size]  // нормально освобождается
+pub fn leak_buffer(input: &[u8]) -> usize {
+    input.iter().filter(|b| **b != 0).count()
 }
 ```
 
@@ -227,18 +294,18 @@ fn leak_buffer(size: usize) -> Vec<u8> {
 
 ```rust
 // ДО (делит на ВСЕ элементы)
-fn average_positive(values: &[i32]) -> Option<f64> {
-    let sum: i32 = values.iter().sum();
-    let count = values.len() as i32;  // неправильно!
-    Some(sum as f64 / count as f64)
+pub fn average_positive(values: &[i64]) -> f64 {
+    let sum: i64 = values.iter().sum();
+    let count = values.len() as i64;  // неправильно!
+    sum as f64 / count as f64
 }
 
 // ПОСЛЕ (только положительные)
-fn average_positive(values: &[i32]) -> Option<f64> {
-    let positives: Vec<i32> = values.iter().filter(|v| **v > 0).copied().collect();
-    if positives.is_empty() { return None; }
-    let sum: i32 = positives.iter().sum();
-    Some(sum as f64 / positives.len() as f64)
+pub fn average_positive(values: &[i64]) -> f64 {
+    let positives: Vec<i64> = values.iter().copied().filter(|v| *v > 0).collect();
+    if positives.is_empty() { return 0.0; }
+    let sum: i64 = positives.iter().sum();
+    sum as f64 / positives.len() as f64
 }
 ```
 
@@ -285,6 +352,82 @@ pub fn normalize(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 ```
+
+### 7. `slow_fib` → `fast_fib` — O(2ⁿ) → O(n)
+
+```rust
+// ДО: экспоненциальная рекурсия
+pub fn slow_fib(n: u64) -> u64 {
+    match n {
+        0 => 0,
+        1 => 1,
+        _ => slow_fib(n - 1) + slow_fib(n - 2),  // O(2^n)
+    }
+}
+
+// ПОСЛЕ: линейная итерация
+pub fn fast_fib(n: u64) -> u64 {
+    match n {
+        0 => 0,
+        1 => 1,
+        _ => {
+            let mut a = 0;
+            let mut b = 1;
+            for _ in 2..=n {
+                let next = a + b;
+                a = b;
+                b = next;
+            }
+            b
+        }
+    }
+}
+```
+
+### 8. `slow_dedup` → `fast_dedup` — O(n²) → O(n)
+
+```rust
+// ДО: наивное обнаружение дублей
+pub fn slow_dedup(values: &[u64]) -> Vec<u64> {
+    let mut result = Vec::new();
+    for i in 0..values.len() {
+        let mut is_duplicate = false;
+        for j in 0..i {  // O(n²)
+            if values[i] == values[j] {
+                is_duplicate = true;
+                break;
+            }
+        }
+        if !is_duplicate {
+            result.push(values[i]);
+        }
+    }
+    result.sort_unstable();
+    result
+}
+
+// ПОСЛЕ: HashSet для O(n)
+pub fn fast_dedup(values: &[u64]) -> Vec<u64> {
+    let mut seen = HashSet::with_capacity(values.len());
+    let mut out = Vec::with_capacity(values.len());
+    for &v in values {
+        if seen.insert(v) {
+            out.push(v);
+        }
+    }
+    out.sort_unstable();
+    out
+}
+```
+
+---
+
+### Отсутствие нового UB/утечек
+
+После всех исправлений:
+- **Miri:** 9/9 тестов проходят, 0 UB
+- **Valgrind:** 0 утечек памяти
+- **TSan:** 0 гонок данных
 
 ---
 
