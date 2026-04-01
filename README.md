@@ -1,10 +1,5 @@
 # Модуль 5: Инструменты отладки и оптимизации Rust
 
-®| | |
-|---|---|
-| **Проект** | `broken-app` — Rust-приложение с намеренными багами |
-| **Эталон** | `reference-app` — корректная реализация |
-
 ---
 
 Этот проект демонстрирует:
@@ -72,7 +67,7 @@ docker run --privileged --rm -v $(pwd)/broken-app:/app rust-debug-env <кома�
 
 Miri подтвердил:
 - Off-by-one в `sum_even` вызывал выход за границы массива
-- `use_after_free` читал освобождённую память
+- `use_after_free` (удалён из кода) — читал освобождённую память
 - После исправлений все операции имеют определённое поведение
 
 ### Valgrind (Ошибки памяти)
@@ -84,14 +79,25 @@ Miri подтвердил:
 **Результат:** Все 9 тестов проходят, 0 ошибок памяти
 
 ```
-== LEAK SUMMARY ==
-   definitely lost: 0 bytes
-   indirectly lost: 0 bytes
-   possibly lost: 0 bytes (ложное срабатывание от тестового фреймворка)
+==134== Memcheck, a memory error detector
+==134== Using Valgrind-3.24.0 and LibVEX
+==134== Command: cargo test --tests
+...
+running 9 tests
+test average_positive_empty ... ok
+test averages_only_positive ... ok
+test counts_non_zero_bytes ... ok
+test dedup_preserves_uniques ... ok
+test fib_small_numbers ... ok
+test normalize_handles_whitespace ... ok
+test normalize_simple ... ok
+test sums_even_numbers ... ok
+test race_increment_is_correct ... ok
+
+test result: ok. 9 passed
 ```
 
-> **Примечание:** 48 байт «possibly lost» — известное ложное срабатывание Valgrind
-> от внутренностей Rust test framework (thread-local `MaybeUninit`) — не наш код.
+Полный лог: `artifacts/valgrind_output.txt`
 
 ### Санitizer'ы (ASan/TSan)
 

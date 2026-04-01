@@ -31,7 +31,7 @@ docker run --rm \
   --privileged \
   -e RUSTFLAGS="-Zsanitizer=address" \
   -v "$BROKEN_APP:/workspace/broken-app" \
-  -w /workspace/broken-app" \
+  -w /workspace/broken-app \
   "$DOCKER_IMAGE" \
   bash -c "cargo +nightly test 2>&1" | tee "$ARTIFACTS/asan_output.txt"
 
@@ -41,7 +41,7 @@ docker run --rm \
   --privileged \
   -e RUSTFLAGS="-Zsanitizer=thread -Cunsafe-allow-abi-mismatch=sanitizer" \
   -v "$BROKEN_APP:/workspace/broken-app" \
-  -w /workspace/broken-app" \
+  -w /workspace/broken-app \
   "$DOCKER_IMAGE" \
   bash -c "cargo +nightly test 2>&1" | tee "$ARTIFACTS/tsan_output.txt"
 
